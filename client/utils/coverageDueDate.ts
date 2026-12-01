@@ -5,10 +5,10 @@ import {eventUtils, timeUtils} from 'superdesk-planning/client/utils';
 const ALL_DAY_DUE_HOUR = 20;
 
 /**
- * All-day Events store their day as a UTC date, so take the day from UTC
- * and set the due time on that day in the Event's timezone
+ * All-day Events and Events without an end time store their end day as a UTC date.
+ * Set the due time on that day in the Event's timezone.
  */
-const getAllDayDueDate = (eventItem: IEventItem): moment.Moment => {
+const getDateOnlyDueDate = (eventItem: IEventItem): moment.Moment => {
     const day = moment.utc(eventItem.dates.end ?? eventItem.dates.start).format('YYYY-MM-DD');
     const dueDate = `${day}T${ALL_DAY_DUE_HOUR}:00:00`;
 
@@ -38,14 +38,19 @@ export const getEventDateContext = (eventItem?: IEventItem, planningItem?: IPlan
 };
 
 export const getCoverageDueDate = (
-    planningItem: IPlanningItem,
-    eventItem?: IEventItem,
+    item: IPlanningItem | IEventItem,
+    relatedEvent?: IEventItem,
 ): moment.Moment | null => {
+    const planningItem = item.type === 'event' ? undefined : item;
+    const eventItem = relatedEvent ?? (item.type === 'event' ? item : undefined);
     const {end, isAllDay} = getEventDateContext(eventItem, planningItem);
     let coverageTime: moment.Moment | null = null;
 
-    if (eventItem?.dates?.all_day === true && (eventItem.dates.end ?? eventItem.dates.start) != null) {
-        coverageTime = getAllDayDueDate(eventItem);
+    if (
+        (eventItem?.dates?.all_day === true || eventItem?.dates?.no_end_time === true) &&
+        (eventItem.dates.end ?? eventItem.dates.start) != null
+    ) {
+        coverageTime = getDateOnlyDueDate(eventItem);
     } else if (eventItem && isAllDay) {
         coverageTime = end.clone();
         coverageTime.set('hour', ALL_DAY_DUE_HOUR);
