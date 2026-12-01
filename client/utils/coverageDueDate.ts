@@ -19,8 +19,13 @@ export const getEventDateContext = (eventItem?: IEventItem, planningItem?: IPlan
     const tz = eventItem?.dates?.tz;
     const fallback = moment(planningItem?.planning_date);
 
-    const toEventTz = (value?: moment.MomentInput) =>
-        value && tz ? timeUtils.getDateInRemoteTimeZone(value as moment.Moment, tz) : fallback.clone();
+    const toEventTz = (value?: moment.MomentInput) => {
+        if (value == null) {
+            return fallback.clone();
+        }
+
+        return tz ? timeUtils.getDateInRemoteTimeZone(value as moment.Moment, tz) : moment(value);
+    };
 
     const start = toEventTz(eventItem?.dates?.start);
     const end = toEventTz(eventItem?.dates?.end);

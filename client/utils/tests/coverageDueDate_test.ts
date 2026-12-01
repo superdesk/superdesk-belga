@@ -76,6 +76,24 @@ describe('coverageDueDate', () => {
         expect(getCoverageDueDate(event, event)?.format()).toBe(expected);
     });
 
+    it.each([
+        {end: '2026-07-01T18:00:00', due: '2026-07-01T19:00:00'},
+        {end: '2026-07-01T23:30:00', due: '2026-07-01T23:30:00'},
+    ])('uses local time for a direct event without a timezone ending at $end', ({end, due}) => {
+        const event = {
+            type: 'event',
+            dates: {
+                start: moment('2026-07-01T14:00:00').toISOString(),
+                end: moment(end).toISOString(),
+            },
+        } as IEventItem;
+        const context = getEventDateContext(event);
+
+        expect(context.start.format()).toBe(moment('2026-07-01T14:00:00').format());
+        expect(context.end.format()).toBe(moment(end).format());
+        expect(getCoverageDueDate(event)?.format()).toBe(moment(due).format());
+    });
+
     it.each(timezones)('uses the parent event for all-day coverage due dates in $name timezone', ({tz}) => {
         const event = {
             type: 'event',
