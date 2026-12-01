@@ -40,6 +40,92 @@ const utc = (localTime: string, tz: string) =>
     moment.tz(localTime, tz).utc().format();
 
 describe('coverageDueDate', () => {
+    describe.each([
+        {duration: 'single-day', endDay: '2026-07-01'},
+        {duration: 'multi-day', endDay: '2026-07-03'},
+    ])('$duration events without an end time', ({endDay}) => {
+        it.each(timezones)('sets the due date to 20:00 on the final day in $name timezone', ({tz}) => {
+            const event = {
+                type: 'event',
+                dates: {
+                    start: utc('2026-07-01T14:00:00', tz),
+                    end: `${endDay}T00:00:00+0000`,
+                    tz,
+                    no_end_time: true,
+                },
+            } as IEventItem;
+            const expected = moment.tz(`${endDay}T20:00:00`, tz).format();
+
+            expect(getCoverageDueDate(event)?.format()).toBe(expected);
+            expect(getCoverageDueDate(event, event)?.format()).toBe(expected);
+        });
+    });
+
+    it.each(timezones)('uses the parent event for timed coverage due dates in $name timezone', ({tz}) => {
+        const event = {
+            type: 'event',
+            dates: {
+                start: utc('2026-07-01T14:00:00', tz),
+                end: utc('2026-07-01T18:00:00', tz),
+                tz,
+            },
+        } as IEventItem;
+        const expected = moment.tz('2026-07-01T19:00:00', tz).format();
+
+        expect(getCoverageDueDate(event)?.format()).toBe(expected);
+        expect(getCoverageDueDate(event, event)?.format()).toBe(expected);
+    });
+
+    it.each([
+        {end: '2026-07-01T18:00:00', due: '2026-07-01T19:00:00'},
+        {end: '2026-07-01T23:30:00', due: '2026-07-01T23:30:00'},
+    ])('uses local time for a direct event without a timezone ending at $end', ({end, due}) => {
+        const event = {
+            type: 'event',
+            dates: {
+                start: moment('2026-07-01T14:00:00').toISOString(),
+                end: moment(end).toISOString(),
+            },
+        } as IEventItem;
+        const context = getEventDateContext(event);
+
+        expect(context.start.format()).toBe(moment('2026-07-01T14:00:00').format());
+        expect(context.end.format()).toBe(moment(end).format());
+        expect(getCoverageDueDate(event)?.format()).toBe(moment(due).format());
+    });
+
+    it.each(timezones)('uses the parent event for all-day coverage due dates in $name timezone', ({tz}) => {
+        const event = {
+            type: 'event',
+            dates: {
+                start: '2026-07-01T00:00:00+0000',
+                end: '2026-07-03T00:00:00+0000',
+                tz,
+                all_day: true,
+            },
+        } as IEventItem;
+        const expected = moment.tz('2026-07-03T20:00:00', tz).format();
+
+        expect(getCoverageDueDate(event)?.format()).toBe(expected);
+        expect(getCoverageDueDate(event, event)?.format()).toBe(expected);
+    });
+
+    it.each(timezones)('uses the parent event for TBC coverage due dates in $name timezone', ({tz}) => {
+        const event = {
+            type: 'event',
+            dates: {
+                start: utc('2026-07-01T10:00:00', tz),
+                end: utc('2026-07-01T18:00:00', tz),
+                tz,
+            },
+            _time_to_be_confirmed: true,
+        } as IEventItem;
+        const expected = moment.tz('2026-07-01T20:00:00', tz).format();
+
+        expect(getCoverageDueDate(event)?.format()).toBe(expected);
+        expect(getCoverageDueDate(event, event)?.format()).toBe(expected);
+    });
+
     it.each(timezones)('sets all-day event to 20:00 on the event day in $name timezone', ({tz}) => {
         // All-day Events are stored as UTC midnight of their day
         const event: any = {
