@@ -174,5 +174,6 @@ module.exports = function(grunt) {
                 },
             },
         },
+        planning_default_view: 'EVENTS',
     };
 };
