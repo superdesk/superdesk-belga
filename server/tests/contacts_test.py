@@ -1,8 +1,8 @@
-from unittest import IsolatedAsyncioTestCase
 from unittest.mock import AsyncMock, patch
 
 import aiohttp
 from aioresponses import aioresponses
+from superdesk.tests import IsolatedAsyncioTestCase
 
 from belga.contacts import BelgaContactsProxy
 from belga.planning_exports.common import get_formatted_contacts
