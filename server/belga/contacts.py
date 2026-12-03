@@ -165,10 +165,10 @@ class BelgaContactsProxy(AsyncBaseService, AsyncHttpClientSessionMixin):
         return AsyncListCursor(contacts)
 
     async def find_one_async(self, req, **lookup):
-        _id = str(lookup.get("_id"))
-        if not _id:
+        if not lookup.get("_id"):
             return None
 
+        _id = str(lookup["_id"])
         contact_id = (
             _id.replace(BELGA_CONTACTS_PREFIX, "")
             if _id.startswith(BELGA_CONTACTS_PREFIX)
@@ -180,7 +180,10 @@ class BelgaContactsProxy(AsyncBaseService, AsyncHttpClientSessionMixin):
             urljoin(self.base, f"contacts/{contact_id}"),
             headers=await self._get_headers(http_client),
         ) as res:
-            if res.status == 500:  # returns 500 on missing contact
+            if res.status in (403, 404, 410, 500):
+                logger.warning(
+                    "Contact %s unavailable (HTTP %s)", contact_id, res.status
+                )
                 return None
 
             res.raise_for_status()

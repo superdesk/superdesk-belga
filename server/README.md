@@ -20,6 +20,13 @@ fallbacks on errors) are cached within the app context, so rendering HTML and
 plain-text emails does not repeat the lookup. When `BELGA_PRESS_URL` is unset,
 the filter uses BelgaBox links without making HTTP requests.
 
+### External contacts
+
+Contact lookups return `None` and log a warning for upstream 403 (private),
+404 (unknown), 410 (deleted), and legacy 500 responses. Contact ID searches
+and planning exports skip these unavailable contacts without changing stored
+references. Other HTTP errors still propagate.
+
 ## Installation
 
 Using virtualenv is recommended for installing python requirements. So once activated, run:
