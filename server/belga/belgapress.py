@@ -59,7 +59,7 @@ def get_share_url(guid: str) -> str:
             timeout=TIMEOUT,
         )
         res.raise_for_status()
-        return res.json()
+        return res.text
     except (requests.RequestException, ValueError, KeyError) as err:
         logger.exception("Could not fetch share url for %s: %s", guid, err)
         return BELGABOX_URL.format(id=archive_id)

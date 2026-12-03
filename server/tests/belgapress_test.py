@@ -10,9 +10,9 @@ GUID = "urn:belga.be:360archive:167010875"
 SHARE_URL = "https://belgapress/share/abc123"
 
 
-def get_response(json_data):
+def get_response(text):
     response = MagicMock()
-    response.json.return_value = json_data
+    response.text = text
     return response
 
 
