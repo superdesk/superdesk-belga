@@ -1,4 +1,5 @@
 honcho
+celery-redbeat
 gspread==6.2.1
 oauth2client==4.1.3
 pyparsing<3.4
