@@ -1,4 +1,4 @@
-<h2>Planning Item: {{ assignment.get('name') or slugline }}</h2>
+<h2>Assignment: {{ assignment.get('name') or (event.get('name') if event else None) or slugline }}</h2>
 
 <p><strong>Assignment ID:</strong> {{ assignment_id }}</p>
 

@@ -71,3 +71,19 @@ class AssignmentMailsTests(IsolatedAsyncioTestCase):
                 ),
                 rendered,
             )
+
+    async def test_assignment_without_planning_item_keeps_event_details(self):
+        async with self.app.app_context():
+            event = {**self.event, "related_items": []}
+            for suffix in ("html", "txt"):
+                rendered = await render_template(
+                    f"assignment_details_email.{suffix}",
+                    event=event,
+                    assignment={},
+                )
+                self.assertIn("Assignment: Tech Expo 2024", rendered)
+                self.assertIn("Event: Tech Expo 2024", rendered)
+                self.assertIn("Innovations in Technology", rendered)
+                self.assertIn(
+                    "A showcase of the latest advancements in technology", rendered
+                )
