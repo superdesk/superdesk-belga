@@ -41,7 +41,9 @@ async def migrate_event_template_coverages() -> None:
             coverages = _get_coverages_from_embedded_planning(template, vocabs)
         except Exception:
             # Log the exception, and allow others to continue
-            logger.exception(f"Failed to retrieve list of coverages for template {template['_id']}")
+            logger.exception(
+                f"Failed to retrieve list of coverages for template {template['_id']}"
+            )
             failed_template_ids.append(str(template["_id"]))
             continue
 
@@ -51,16 +53,22 @@ async def migrate_event_template_coverages() -> None:
             failed_template_ids.append(str(template["_id"]))
 
     if len(failed_template_ids):
-        logger.warning(f"Failed to update the following templates: {failed_template_ids}")
+        logger.warning(
+            f"Failed to update the following templates: {failed_template_ids}"
+        )
     logger.info(f"Updated: {updated_templates} / {count} templates")
 
 
-def _get_coverages_from_embedded_planning(template: dict, vocabs: VocabsSyncData) -> list[dict]:
+def _get_coverages_from_embedded_planning(
+    template: dict, vocabs: VocabsSyncData
+) -> list[dict]:
     coverages: list[dict] = []
     data = template.get("data") or {}
     for embedded_planning in data.get("embedded_planning") or []:
         for coverage_dict in embedded_planning.get("coverages") or []:
-            news_coverage_status = coverage_dict.get("news_coverage_status") or "ncostat:int"
+            news_coverage_status = (
+                coverage_dict.get("news_coverage_status") or "ncostat:int"
+            )
             coverage = CoverageItem(
                 original_creator=data["original_creator"],
                 version_creator=data.get("version_creator") or data["original_creator"],
