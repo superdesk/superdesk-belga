@@ -117,6 +117,37 @@ class AssignmentMailsTests(IsolatedAsyncioTestCase):
                 self.assertIn("10/01/2025 11:30", rendered)
                 self.assertNotIn("01:00", rendered)
 
+    async def test_email_shows_all_day_event_date_range_without_timezone_shift(self):
+        async with self.app.app_context():
+            for end, expected in (
+                (datetime(2026, 7, 1, tzinfo=timezone.utc), "ALL DAY 01/07/2026"),
+                (
+                    datetime(2026, 7, 3, tzinfo=timezone.utc),
+                    "ALL DAY 01/07/2026 - 03/07/2026",
+                ),
+                (None, "ALL DAY 01/07/2026"),
+            ):
+                event = {
+                    **self.event,
+                    "dates": {
+                        "start": datetime(2026, 7, 1, tzinfo=timezone.utc),
+                        "end": end,
+                        "tz": "America/New_York",
+                        "all_day": True,
+                    },
+                }
+                for suffix in ("html", "txt"):
+                    with self.subTest(end=end, suffix=suffix):
+                        rendered = await render_template(
+                            f"assignment_details_email.{suffix}",
+                            event=event,
+                            assignment=self.assignment,
+                        )
+                        self.assertIn(expected, rendered)
+                        self.assertNotIn("30/06/2026", rendered)
+                        if end is None or end.day == 1:
+                            self.assertNotIn("01/07/2026 -", rendered)
+
     async def test_email_formats_date_only_accreditation_deadline_without_time(self):
         async with self.app.app_context():
             event = {
@@ -133,26 +164,41 @@ class AssignmentMailsTests(IsolatedAsyncioTestCase):
                 self.assertIn("10/01/2025", rendered)
                 self.assertNotIn("10/01/2025 00:00", rendered)
 
-    async def test_email_shows_start_only_when_event_has_no_end_time(self):
+    async def test_email_shows_later_end_date_without_end_time(self):
         async with self.app.app_context():
-            event = {
-                **self.event,
-                "dates": {
-                    "start": datetime(2025, 1, 10, 10, 0, tzinfo=timezone.utc),
-                    "end": datetime(2025, 1, 11, tzinfo=timezone.utc),
-                    "tz": "Europe/Brussels",
-                    "no_end_time": True,
-                },
-            }
+            for end, expected in (
+                (
+                    datetime(2025, 1, 12, tzinfo=timezone.utc),
+                    "19:30 10/01/2025 - 12/01/2025",
+                ),
+                (
+                    datetime(2025, 1, 11, tzinfo=timezone.utc),
+                    "19:30 10/01/2025 - 11/01/2025",
+                ),
+                (datetime(2025, 1, 10, tzinfo=timezone.utc), "19:30 10/01/2025"),
+                (None, "19:30 10/01/2025"),
+            ):
+                event = {
+                    **self.event,
+                    "dates": {
+                        "start": datetime(2025, 1, 11, 0, 30, tzinfo=timezone.utc),
+                        "end": end,
+                        "tz": "America/New_York",
+                        "no_end_time": True,
+                    },
+                }
 
-            for suffix in ("html", "txt"):
-                rendered = await render_template(
-                    f"assignment_details_email.{suffix}",
-                    event=event,
-                    assignment=self.assignment,
-                )
-                self.assertIn("11:00 10/01/2025", rendered)
-                self.assertNotIn("11/01/2025", rendered)
+                for suffix in ("html", "txt"):
+                    with self.subTest(end=end, suffix=suffix):
+                        rendered = await render_template(
+                            f"assignment_details_email.{suffix}",
+                            event=event,
+                            assignment=self.assignment,
+                        )
+                        self.assertIn(expected, rendered)
+                        self.assertNotIn("00:00", rendered)
+                        if end is None or end.day == 10:
+                            self.assertNotIn("10/01/2025 -", rendered)
 
     async def test_email_formats_legacy_all_day_dates_across_dst(self):
         async with self.app.app_context():

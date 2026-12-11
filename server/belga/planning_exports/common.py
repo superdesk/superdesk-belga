@@ -412,11 +412,20 @@ def format_assignment_event_date_time(event: Dict[str, Any]) -> str:
         return ""
 
     if dates.get("all_day"):
-        return f"{lazy_gettext('ALL DAY')} {date_short(start, pytz.UTC)}"
+        result = f"{lazy_gettext('ALL DAY')} {date_short(start, pytz.UTC)}"
+        end = dates.get("end")
+        if end and end.date() != start.date():
+            result += f" - {date_short(end, pytz.UTC)}"
+        return result
 
     if dates.get("no_end_time"):
-        tz = pytz.timezone(dates.get("tz") or get_config(str, "DEFAULT_TIMEZONE"))
-        return f"{time_short(start, tz)} {date_short(start, tz)}"
+        tz_name = dates.get("tz") or get_config(str, "DEFAULT_TIMEZONE")
+        tz = pytz.timezone(tz_name)
+        result = f"{time_short(start, tz)} {date_short(start, tz)}"
+        end = dates.get("end")
+        if end and end.date() > utc_to_local(tz_name, start).date():
+            result += f" - {date_short(end, pytz.UTC)}"
+        return result
 
     end = dates.get("end")
     if not end:
