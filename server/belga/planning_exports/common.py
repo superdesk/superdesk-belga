@@ -1,19 +1,26 @@
 from typing import List, Dict, Any, TypedDict, Union as _Union
 from collections.abc import AsyncGenerator
-from datetime import date as _date_type, datetime as _datetime_type
+from datetime import date as _date_type, datetime as _datetime_type, time as _time_type
 import logging
 
 from babel.dates import format_date
 from bson import ObjectId
+import pytz
+from quart_babel import lazy_gettext
 
 from superdesk import get_resource_service
 from superdesk.core import get_config
 from superdesk.utc import utc_to_local
 
+from planning.utils import (
+    date_short,
+    get_event_formatted_dates,
+    get_related_event_items_for_planning_async,
+    time_short,
+)
 from planning.types import PlanningItemType, UnifiedPlanningResource, CoverageItem
 from planning.types.unified import RelatedEventLinkType
 from planning.unified.common import get_related_planning_for_events
-from planning.utils import get_related_event_items_for_planning_async
 
 
 logger = logging.getLogger(__name__)
@@ -396,6 +403,67 @@ def get_display_times(
     time_range = f"{start_local.strftime('%H:%M')} - {end_local.strftime('%H:%M')}"
     display_time = start_local.strftime("%H:%M")
     return {"time": time_range, "display_time": display_time}
+
+
+def format_assignment_event_date_time(event: Dict[str, Any]) -> str:
+    dates = event.get("dates") or {}
+    start = dates.get("start")
+    if not start:
+        return ""
+
+    if dates.get("all_day"):
+        result = f"{lazy_gettext('ALL DAY')} {date_short(start, pytz.UTC)}"
+        end = dates.get("end")
+        if end and end.date() != start.date():
+            result += f" - {date_short(end, pytz.UTC)}"
+        return result
+
+    if dates.get("no_end_time"):
+        tz_name = dates.get("tz") or get_config(str, "DEFAULT_TIMEZONE")
+        tz = pytz.timezone(tz_name)
+        result = f"{time_short(start, tz)} {date_short(start, tz)}"
+        end = dates.get("end")
+        if end and end.date() > utc_to_local(tz_name, start).date():
+            result += f" - {date_short(end, pytz.UTC)}"
+        return result
+
+    end = dates.get("end")
+    if not end:
+        return ""
+
+    tz_name = dates.get("tz") or get_config(str, "DEFAULT_TIMEZONE")
+    tz = pytz.timezone(tz_name)
+    start_local = utc_to_local(tz_name, start)
+    end_local = utc_to_local(tz_name, end)
+    if (
+        start_local.date() == end_local.date()
+        and start_local.time() == _time_type(0, 0)
+        and end_local.time() == _time_type(23, 59, 59)
+    ):
+        return f"{lazy_gettext('ALL DAY')} {date_short(start, tz)}"
+
+    return get_event_formatted_dates(event)
+
+
+def format_accreditation_deadline(event: Dict[str, Any]) -> str:
+    deadline = event.get("accreditation_deadline")
+    if not deadline:
+        return ""
+
+    if isinstance(deadline, str):
+        deadline_string = deadline
+        try:
+            deadline = _date_type.fromisoformat(deadline_string)
+        except ValueError:
+            deadline = _datetime_type.fromisoformat(deadline_string)
+
+    if isinstance(deadline, _datetime_type):
+        default_timezone = get_config(str, "DEFAULT_TIMEZONE")
+        deadline = utc_to_local(default_timezone, deadline)
+    elif isinstance(deadline, _date_type):
+        return deadline.strftime("%d/%m/%Y")
+
+    return deadline.strftime("%d/%m/%Y %H:%M")
 
 
 def is_editorial_calendar(item):

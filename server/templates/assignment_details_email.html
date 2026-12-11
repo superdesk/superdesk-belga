@@ -15,8 +15,9 @@
     <p><strong>Calendars:</strong> {{ event.calendars|map(attribute="name")|join(", ") }}</p>
     {% endif %}
 
-    {% if event_date_time %}
-        <p>{{ event_date_time }}</p>
+    {% set formatted_event_date_time = format_assignment_event_date_time(event) %}
+    {% if formatted_event_date_time %}
+        <p>{{ formatted_event_date_time }}</p>
     {% endif %}
     
     {% if location %}
@@ -35,7 +36,7 @@
     <h3>Accreditation:</h3>
 
     {% if event.get('accreditation_deadline') %}
-    <p><strong>Accreditation deadline:</strong> {{ event['accreditation_deadline'].strftime('%d/%m/%Y %H:%M') }}</p>
+    <p><strong>Accreditation deadline:</strong> {{ format_accreditation_deadline(event) }}</p>
     {% endif %}
 
     {% if event.get('accreditation_info') %}

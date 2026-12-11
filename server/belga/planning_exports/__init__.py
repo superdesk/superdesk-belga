@@ -24,9 +24,14 @@ from .internal_image_video_planning import (
     format_internal_image_video_planning,
     format_internal_image_video_planning_event_ids_json,
 )
+from .common import format_assignment_event_date_time, format_accreditation_deadline
 
 
 def init_app(app):
+    app.jinja_env.globals.update(
+        format_assignment_event_date_time=format_assignment_event_date_time,
+        format_accreditation_deadline=format_accreditation_deadline,
+    )
     app.jinja_env.globals.update(format_event_for_week=format_event_for_week)
     app.jinja_env.globals.update(format_event_for_tommorow=format_event_for_tommorow)
     app.jinja_env.globals.update(
