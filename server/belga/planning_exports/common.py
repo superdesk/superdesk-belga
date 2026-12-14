@@ -1,6 +1,6 @@
 from typing import List, Dict, Any, TypedDict, Union as _Union
 from collections.abc import AsyncGenerator
-from datetime import date as _date_type, datetime as _datetime_type, time as _time_type
+from datetime import date as _date_type, datetime as _datetime_type
 import logging
 
 from babel.dates import format_date
@@ -437,8 +437,10 @@ def format_assignment_event_date_time(event: Dict[str, Any]) -> str:
     end_local = utc_to_local(tz_name, end)
     if (
         start_local.date() == end_local.date()
-        and start_local.time() == _time_type(0, 0)
-        and end_local.time() == _time_type(23, 59, 59)
+        and start_local.hour == 0
+        and start_local.minute == 0
+        and end_local.hour == 23
+        and end_local.minute == 59
     ):
         return f"{lazy_gettext('ALL DAY')} {date_short(start, tz)}"
 

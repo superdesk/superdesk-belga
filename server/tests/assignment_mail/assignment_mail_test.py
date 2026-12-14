@@ -202,20 +202,35 @@ class AssignmentMailsTests(IsolatedAsyncioTestCase):
 
     async def test_email_formats_legacy_all_day_dates_across_dst(self):
         async with self.app.app_context():
-            event = {
-                **self.event,
-                "dates": {
-                    "start": datetime(2025, 3, 29, 23, 0, tzinfo=timezone.utc),
-                    "end": datetime(2025, 3, 30, 21, 59, 59, tzinfo=timezone.utc),
-                    "tz": "Europe/Brussels",
-                },
-            }
+            for start, end in (
+                (
+                    datetime(2025, 3, 29, 23, 0, tzinfo=timezone.utc),
+                    datetime(2025, 3, 30, 21, 59, tzinfo=timezone.utc),
+                ),
+                (
+                    datetime(2025, 3, 29, 23, 0, tzinfo=timezone.utc),
+                    datetime(2025, 3, 30, 21, 59, 59, 999000, tzinfo=timezone.utc),
+                ),
+                (
+                    datetime(2025, 3, 29, 23, 0, 30, tzinfo=timezone.utc),
+                    datetime(2025, 3, 30, 21, 59, 59, tzinfo=timezone.utc),
+                ),
+                (
+                    datetime(2025, 3, 29, 23, 0, tzinfo=timezone.utc),
+                    datetime(2025, 3, 30, 21, 59, 59, tzinfo=timezone.utc),
+                ),
+            ):
+                event = {
+                    **self.event,
+                    "dates": {"start": start, "end": end, "tz": "Europe/Brussels"},
+                }
 
-            for suffix in ("html", "txt"):
-                rendered = await render_template(
-                    f"assignment_details_email.{suffix}",
-                    event=event,
-                    assignment=self.assignment,
-                )
-                self.assertIn("ALL DAY 30/03/2025", rendered)
-                self.assertNotIn("00:00", rendered)
+                for suffix in ("html", "txt"):
+                    with self.subTest(start=start, end=end, suffix=suffix):
+                        rendered = await render_template(
+                            f"assignment_details_email.{suffix}",
+                            event=event,
+                            assignment=self.assignment,
+                        )
+                        self.assertIn("ALL DAY 30/03/2025", rendered)
+                        self.assertNotIn("00:00", rendered)
