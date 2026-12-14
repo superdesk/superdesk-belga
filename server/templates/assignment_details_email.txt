@@ -15,7 +15,8 @@ Start Working: {{ client_url }}/#/workspace/assignments?assignment={{ assignment
     Calendars: {{ event.calendars|map(attribute="name")|join(", ") }}
     {% endif %}
 
-    {% if event_date_time %} {{ event_date_time }} {% endif %}
+    {% set formatted_event_date_time = format_assignment_event_date_time(event) %}
+    {% if formatted_event_date_time %} {{ formatted_event_date_time }} {% endif %}
     
     {% if location %} {{ location }} {% endif %}
 
@@ -30,7 +31,7 @@ Start Working: {{ client_url }}/#/workspace/assignments?assignment={{ assignment
     {% if event.get('accreditation_deadline') or event.get('accreditation_info') %}
     Accreditation:
     {% if event.get('accreditation_deadline') %}
-    Accreditation deadline: {{ event['accreditation_deadline'].strftime('%d/%m/%Y %H:%M') }}
+    Accreditation deadline: {{ format_accreditation_deadline(event) }}
     {% endif %}
     {% if event.get('accreditation_info') %}
     Accreditation info: {{ event['accreditation_info'] }}
