@@ -64,7 +64,7 @@ cachebox==5.2.3
     # via deepdiff
 cachetools==7.2.3
     # via flask-oidc-ex
-celery[redis]==5.6.3
+celery==5.6.3
     # via
     #   celery-redbeat
     #   superdesk-core
@@ -336,9 +336,9 @@ six==1.17.0
     #   python-dateutil
 superdesk-analytics @ git+https://github.com/superdesk/superdesk-analytics.git@5f9e82277243413c2d2cd6568d4fb9654c741d0e#egg=superdesk-analytics
     # via -r requirements.in
-superdesk-core @ git+https://github.com/superdesk/superdesk-core.git@c17e51f3656205eb19417cb9ae4206dc370e3dc7#egg=superdesk-core
+superdesk-core @ git+https://github.com/superdesk/superdesk-core.git@a6d444c97ee6f54db253f036e2d45f140526085f#egg=superdesk-core
     # via -r requirements.in
-superdesk-planning @ git+https://github.com/superdesk/superdesk-planning.git@ed33a6367d723d68502965163b2fe3a5c4f7f148#egg=superdesk-planning
+superdesk-planning @ git+https://github.com/superdesk/superdesk-planning.git@234a595a41d1c407a073cb58ad33aaefc770978a#egg=superdesk-planning
     # via -r requirements.in
 tenacity==9.2.1
     # via celery-redbeat
