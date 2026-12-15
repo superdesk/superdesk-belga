@@ -12,9 +12,10 @@ GUID = "urn:belga.be:360archive:167010875"
 SHARE_URL = "https://belgapress/share/abc123"
 
 
-def get_response(json_data):
+def get_response(text):
     response = MagicMock()
-    response.json = AsyncMock(return_value=json_data)
+    response.json = AsyncMock(return_value=text)
+    response.text = AsyncMock(return_value=text)
     return response
 
 
@@ -53,11 +54,13 @@ class BelgaPressShareUrlTestCase(TestCase):
         _get_auth.return_value.get_token = AsyncMock(return_value="token")
         session = MagicMock()
         client_session.return_value.__aenter__.return_value = session
-        session.get.return_value.__aenter__.return_value = get_response(SHARE_URL)
+        response = get_response(SHARE_URL)
+        session.get.return_value.__aenter__.return_value = response
 
         self.assertEqual(SHARE_URL, await belgapress.get_share_url(GUID))
         self.assertEqual(SHARE_URL, await belgapress.get_share_url(GUID))
         _get_auth.return_value.get_token.assert_awaited_once_with(session)
+        response.text.assert_awaited_once()
 
         session.get.assert_called_once_with(
             "https://belgapress/belgapress/api/internal/newsobjects/share",
@@ -117,7 +120,7 @@ class BelgaPressShareUrlTestCase(TestCase):
             await auth_release.wait()
             return "token"
 
-        async def get_json():
+        async def get_text():
             share_started.set()
             await share_release.wait()
             return SHARE_URL
@@ -126,7 +129,7 @@ class BelgaPressShareUrlTestCase(TestCase):
         session = MagicMock()
         client_session.return_value.__aenter__.return_value = session
         response = get_response(SHARE_URL)
-        response.json.side_effect = get_json
+        response.text.side_effect = get_text
         session.get.return_value.__aenter__.return_value = response
 
         task = asyncio.create_task(belgapress.get_share_url(GUID))

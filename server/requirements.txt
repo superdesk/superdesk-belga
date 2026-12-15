@@ -64,8 +64,12 @@ cachebox==5.2.3
     # via deepdiff
 cachetools==7.2.3
     # via flask-oidc-ex
-celery==5.6.3
-    # via superdesk-core
+celery[redis]==5.6.3
+    # via
+    #   celery-redbeat
+    #   superdesk-core
+celery-redbeat==2.4.2
+    # via -r requirements.in
 cerberus==1.3.8
     # via
     #   eve
@@ -116,7 +120,7 @@ elasticsearch==7.17.13
     # via
     #   eve-elastic
     #   superdesk-core
-eve @ git+https://github.com/superdesk/eve@1cc21d9f831479642abd6d060c836b01ff8f0472
+eve @ git+https://github.com/superdesk/eve@4b5887726742ee5cd763953602f301eca64eecc4
     # via superdesk-core
 eve-elastic @ git+https://github.com/superdesk/eve-elastic@8d1c3c4818a39f3e35037fc4ca723041285da80f
     # via superdesk-core
@@ -275,6 +279,7 @@ python-dateutil==2.9.0.post0
     #   arrow
     #   botocore
     #   celery
+    #   celery-redbeat
     #   croniter
     #   icalendar
     #   superdesk-core
@@ -303,7 +308,9 @@ quart-babel==1.0.7
 quart-flask-patch==0.3.0
     # via superdesk-core
 redis==6.4.0
-    # via kombu
+    # via
+    #   celery-redbeat
+    #   kombu
 regex==2026.1.15
     # via superdesk-core
 reportlab==5.0.1
@@ -333,6 +340,8 @@ superdesk-core @ git+https://github.com/superdesk/superdesk-core.git@c17e51f3656
     # via -r requirements.in
 superdesk-planning @ git+https://github.com/superdesk/superdesk-planning.git@ed33a6367d723d68502965163b2fe3a5c4f7f148#egg=superdesk-planning
     # via -r requirements.in
+tenacity==9.2.1
+    # via celery-redbeat
 types-pytz==2026.5.0.20261006
     # via quart-babel
 typing-extensions==4.16.0

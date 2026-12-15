@@ -60,7 +60,7 @@ async def get_share_url(guid: str) -> str:
                 headers={"Authorization": f"Bearer {token}"},
             ) as res:
                 res.raise_for_status()
-                share_urls[archive_id] = await res.json()
+                share_urls[archive_id] = await res.text()
     except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, KeyError) as err:
         logger.exception("Could not fetch share url for %s: %s", guid, err)
         share_urls[archive_id] = BELGABOX_URL.format(id=archive_id)
