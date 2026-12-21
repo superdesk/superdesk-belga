@@ -273,7 +273,7 @@ pymongo==4.18.3
     #   eve
     #   motor
     #   superdesk-core
-pyparsing==3.3.3
+pyparsing==3.3.4
     # via
     #   -r requirements.in
     #   httplib2
