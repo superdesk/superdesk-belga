@@ -175,5 +175,7 @@ module.exports = function(grunt) {
             },
         },
         planning_default_view: 'EVENTS',
+        planning_default_start_date: 'tomorrow',
+        planning_default_interval: 'DAY',
     };
 };
