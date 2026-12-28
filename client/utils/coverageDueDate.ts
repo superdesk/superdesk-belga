@@ -3,9 +3,10 @@ import {IEventItem, IPlanningItem} from 'superdesk-planning/client/interfaces';
 import {eventUtils, timeUtils} from 'superdesk-planning/client/utils';
 
 const ALL_DAY_DUE_HOUR = 20;
+const NO_END_TIME_DUE_OFFSET_HOURS = 2;
 
 /**
- * All-day Events and Events without an end time store their end day as a UTC date.
+ * All-day Events, and TBC Events without an end time, store their end day as a UTC date.
  * Set the due time on that day in the Event's timezone.
  */
 const getDateOnlyDueDate = (eventItem: IEventItem): moment.Moment => {
@@ -48,10 +49,18 @@ export const getCoverageDueDate = (
 ): moment.Moment | null => {
     const planningItem = item.type === 'event' ? undefined : item;
     const eventItem = relatedEvent ?? (item.type === 'event' ? item : undefined);
-    const {end, isAllDay} = getEventDateContext(eventItem, planningItem);
+    const {start, end, isAllDay} = getEventDateContext(eventItem, planningItem);
     let coverageTime: moment.Moment | null = null;
 
     if (
+        eventItem?.dates?.start != null &&
+        eventItem.dates.no_end_time === true &&
+        eventItem.dates.all_day !== true &&
+        !eventItem._time_to_be_confirmed
+    ) {
+        // the end has no time, so use the start, even if that moves the due date into the next day
+        coverageTime = start.clone().add(NO_END_TIME_DUE_OFFSET_HOURS, 'hours');
+    } else if (
         (eventItem?.dates?.all_day === true || eventItem?.dates?.no_end_time === true) &&
         (eventItem.dates.end ?? eventItem.dates.start) != null
     ) {
